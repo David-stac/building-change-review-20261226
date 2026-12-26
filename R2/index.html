@@ -1,0 +1,103 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>初审员 R2 · 建筑变化标签盲评</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#192f34;font:16px/1.55 system-ui,sans-serif}header{background:#18383e;color:white;padding:17px max(4vw,18px);display:flex;align-items:center;justify-content:space-between;gap:10px}header strong{letter-spacing:.04em}main{max-width:1550px;margin:auto;padding:22px 3vw}h1{font-size:clamp(22px,2.6vw,34px);margin:2px 0 14px}h2{font-size:22px;margin:0 0 14px}small,summary,p{font-size:15px}details,article,aside{border:1px solid #c8d7d7;border-radius:12px;background:white;padding:16px}details{margin-bottom:16px}summary{cursor:pointer;color:#145d60;font-weight:bold}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(310px,1fr);align-items:start;gap:16px}.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}img{display:block;width:100%;height:auto}.action,button,select,input,textarea{font:inherit}button,.action{background:white;border:1px solid #9cb3b3;color:#1b4247;border-radius:7px;padding:7px 12px;cursor:pointer}button:disabled{opacity:.45;cursor:default}button.primary{background:#126064;color:white;border-color:#126064}label{display:block;font-weight:600;margin:12px 0 4px}input,select,textarea{width:100%;padding:7px;border:1px solid #a1b8b7;border-radius:6px;background:white;color:inherit}textarea{resize:vertical}small{color:#46666b}footer{margin-top:18px}dialog{width:96vw;max-width:1450px;max-height:95vh;overflow:auto;border:0;border-radius:10px}dialog img{width:max(100%,988px)}.scroll{overflow:auto}#warning,#message{color:#973e10}progress{accent-color:#70c6bc;width:85px;vertical-align:middle}@media(max-width:800px){.grid{grid-template-columns:1fr}header{flex-wrap:wrap}main{padding:14px}article,aside{padding:12px}}
+</style>
+<header><strong>建筑变化标签盲评 · R2</strong><span><span id="count"></span> <progress id="progress" max="250"></progress></span></header>
+<main><details><summary>判读指南与填写要求</summary><h2>看哪里</h2><p>A、B 是两个时相的原始影像。Label 显示原观测标签，白色为变化、黑色为背景、橙色为非标准标签值。B + label 中粉色为观测变化区域，橙色含义相同。青色细框指示待判区域，四格视野和比例相同；上下文帮助理解，只给框内问题投票。极小目标请放大查看。影像边缘的框可能贴边。</p>
+<h2>怎样填</h2><p>T＝确认错误。必须能指出两期建筑变化与原标签的具体矛盾；类型填漏标、背景误标、边界偏小、边界偏大、局部缺失或其他。锚点填写相对青框左上角的横、纵百分比（例如 30%,70%）；多处用分号并与理由对应。N＝未见明确错误：场景可判，说明两期可见的判断依据。U＝无法判断：说明遮挡、阴影、配准、分辨率、编码或上下文等原因。只有橙色像素不能作为错标证据。N/U 的类型及锚点可留空。</p>
+<p>每张卡填写判断、依据和有效用时（秒）；曾见过相同影像、卡片显示异常或其他影响判读的情况记入末列。漏填不等于 U。请只用自己的包独立作答，保留原始图片；不要对照另一人的图片、顺序或答案。完成后导出本人答卷。</p></details>
+<p id="warning" role="alert" hidden>浏览器无法保存进度。关闭前请导出草稿。</p>
+<div class="grid"><article><div class="line"><small id="position"></small><button id="zoom">放大查看</button></div><h1 id="card"></h1><img id="picture" alt="当前匿名卡的 A、B、原标签与叠加图"><footer class="line"><button id="prev">上一张</button><button id="missing">定位未完成</button><button id="next">下一张</button></footer></article>
+<aside><h2>框内判读</h2><small>仅判断青框内的建筑变化。</small>
+<label for="vote">判断</label><select id="vote"><option value="">请选择</option><option value="T">T · 确认错误</option><option value="N">N · 未见明确错误</option><option value="U">U · 无法判断</option></select>
+<div id="specific" hidden><label for="kind">错误类型</label><select id="kind"><option value="">请选择</option><option>漏标</option><option>背景误标</option><option>边界偏小</option><option>边界偏大</option><option>局部缺失</option><option>其他</option></select><label for="anchor">框内锚点</label><input id="anchor" placeholder="30%,70%"><small>相对青框左上角的横、纵百分比，多处用分号隔开。</small></div>
+<label for="reason">判定依据或不确定原因</label><textarea id="reason" rows="3"></textarea>
+<label for="seconds">有效用时（秒）</label><input id="seconds" type="number" min="1" step="1" placeholder="填写本卡实际判读用时">
+<label for="note">异常或既往接触（选填）</label><textarea id="note" rows="2"></textarea>
+<footer class="line"><button id="draft">导出草稿</button><button class="primary" id="finish">导出正式 CSV</button></footer>
+<p id="message" role="status"></p><small>进度保存在本机当前浏览器。请使用同一文件继续填写，完成后交回正式 CSV。</small></aside></div>
+<dialog id="viewer"><button id="close">关闭大图</button><div class="scroll"><img id="large" alt="当前匿名卡原图"></div></dialog></main>
+<script id="data" type="application/json">{"ids": ["W736EC539BA40", "W1C9B85E380B2", "W55DEC373DB8D", "W88C8086ACAFD", "W11B75E6987F6", "W6240A258773C", "W6F0ADFF8ED14", "W12917C3E5C53", "W97241D2EA882", "W435786B28189", "WC3EAD9F4D291", "W9CE9359DB153", "W28E12E29FA49", "W4423907F44C3", "WABECDC0B285F", "WDF744665AD92", "W7D46E7D5AE2F", "W147544550728", "WBFF4CE3E2628", "W8B76CC112507", "WB1BDB82C7909", "W5FB12DE1BB73", "W134EF32CC48A", "WCED2A5257AC3", "W6C809EA576B1", "WEE88978CB4E5", "W8C38EF0FFB7D", "WD9D794D63C3C", "WD1746771CA94", "WAF649447ACE5", "W73436BAF2F63", "W1DD9B688BF69", "W150D9F552CC3", "WAE23B335F923", "W93222B480780", "WEE76FF50141C", "W9C1A3ED27993", "WF5A0071FFBBE", "W36C7543EE17C", "WA8977054356F", "W328C692CD9FC", "W1B1BE4D68E0D", "WFEC76D1295C6", "WD378E37D3501", "WFDE943EDA176", "WD1BD9356243F", "W4C016F90A055", "W5637D5BFA1B2", "W20FBB3A6E8FA", "W9791FFCAA784", "W9DDF9C926129", "W35F121CB3966", "WCFECD1BA3994", "W391530118141", "W3E76F5AD68CD", "W01BB2936D3FD", "W4D86584DC34A", "W18B08FC79A3F", "W83E84BEEA950", "WD370AD244288", "WBD851E759766", "W342ECFDF0B7F", "W70EBCEFADC80", "W9F6B96552BAC", "W08D0FF532431", "W41C3610AFAE5", "WA1973421A4F2", "W5DBC8960BF34", "WFD299E26ED5E", "W57374AA3E77A", "WF4A578110052", "W115A95611777", "W1EAA8E6F431C", "W2F01657D232A", "WF27908B8A12B", "WF8860A5F1346", "W885108B92D70", "WF850A3D2A1ED", "WD383C73A953C", "W0AC733BAE100", "W99F33ED84318", "W548CA0428334", "W6348BB119120", "W5A6FC6DDA9B0", "W48581E65ABF3", "W5DC7241D3428", "W389D8A9AAD2F", "W3498023BD1AD", "W28FAB4AAD1A9", "W952E1BA58956", "W75505AA3D76A", "W2F2164D6AC7A", "W59301688B04C", "W14B9ED4466D3", "W413E499BC8B9", "WE343DA461710", "WFD04C7E2B9F4", "W0AC24A6AAD91", "WC3F549DE98AF", "W1432984A9BE6", "WF2FB24DB0809", "W2E731926A9CC", "WC99D5FF00F97", "W33AF9E6FBEAB", "W383E438413DD", "W2ED5D2B6F21A", "W7AEC919DD705", "W51A780D58CB2", "W7415000E3127", "W8A45FF137205", "WECFBD8FD985C", "W347970275074", "WE6B0BDFAD2F5", "WE40F1B2040CB", "W5B445E57F68A", "W52B7AAD8E13D", "W1367EA00660F", "WBA09D2629D89", "W5C69A51EC767", "WB2CA3E1F7728", "W0327E7FC7811", "W163294C18188", "W6024C5871F3C", "W3787B5D6FF74", "W1D23F4109029", "WEEB31024A7D2", "W9C2CD1DB350E", "WF70EA9881CC7", "W8E2C726983CB", "W93F599E8D104", "WF0B885A97C45", "WF88E34682B6D", "W29F668B00CFB", "W295B1DDC8CB4", "W342B6AE39BBA", "WBF26BE36E57A", "W24684A97E31F", "W1EFD2B4260DE", "WF6B582579027", "W4CB407B2C17F", "W9D6D9B9429FB", "W07913F5F5211", "WF4244048C186", "WBDB6932C96D9", "W5323B0A53CE0", "W1974E4425686", "WFD027D6ABC1E", "W0D5AB598DF7B", "W8E66A9ADD5A6", "WCA230278264C", "WDC7330F61D80", "W6970AD22463B", "W3DA6E4A5FBE6", "WF83C220D087C", "W4F0AE1BF88EE", "WACB2F9C3A905", "W1C71A005961F", "WA71AC12A48EB", "W4A5C94C2952C", "W1B9FE83C3E74", "W3F8DE4DDD0C9", "W0308D4B327FD", "WB972C7A89DBD", "W1647A73D511B", "W3548F0B05BB9", "W8DFDEFD1AEE0", "W4FEB54ECEC93", "WBB21A0ABCC17", "WB67E5DBE21E0", "W9636B5E3A8C5", "W6C98C2CA465A", "W3A0A0323E551", "W9B2B526379FF", "W2D3D2721ED15", "W03D3F60024DE", "W66DF60BCEDCF", "W338EDFF01133", "W760DCD73F41C", "W3E8FA196DE0D", "W5F70ECED3354", "W4119878C1334", "W97D725ABAE75", "W8F6147C660D1", "WD48636803607", "W6DB3CB75663E", "W21CC4F21C15F", "W939359387E59", "W5A4E4DA59E01", "WD528FFBBED43", "WE6F33D1EA05C", "W48B95798B0AD", "W793B9CD302F1", "WFB93115A5980", "W2AFABC597558", "W988A4FC1B15D", "W170A04F49E7A", "WE56916215661", "W25A55309FCEA", "W0ACB63C8A526", "W7C4FDDD3FCCE", "WF48AE7D4B633", "WD8F62795C29C", "WA2E35054BD2E", "WA95DC0D114E3", "WDD95A3384263", "W72D1F0EE756C", "WB9DD885758AA", "WB2C65C08C9DD", "WCF0403753FA0", "W81B47A9A5047", "W2A044D9A7894", "WB334C0B298E3", "W3B4E7C2D6D66", "W82AE27D773D2", "WD06C3090A59D", "W3B34B3C093F1", "WAA8C54CAC0BF", "WAA5E1E8743E4", "W19BA1339D79A", "W56086F45872C", "WFED8630E8A6B", "W9A249C633A01", "WCA00F13BEE19", "WE77D6C71BE27", "W5C8DE5022577", "WE8C4F1D05C5F", "WED535111BB07", "WE8F2C900908B", "W0042677413FE", "W7F9C7365FE88", "W182D6A252766", "W40C550A49897", "W2812334E832D", "WBB406173EC4C", "W8AC7327134EB", "WD4D73E207068", "WE7355415790C", "W060147A7F450", "WB585E4AFB148", "W74CE0542E9B2", "WE93B0C1CFD67", "W91F43EC7E63E", "WB755C40F4EE5", "W2E9175125261", "W24185A808BCF", "W0DBE70DD104E", "W4B7CA82646F0", "W6C01CB4A79DF", "WBACD010A0FCE", "W181CFBBD6FD4"], "headers": ["匿名卡号", "读者", "判断_T_N_U", "错误类型", "框内锚点", "判定依据或不确定原因", "用时秒", "异常或既往接触"], "role": "R2"}</script>
+<script>
+'use strict';
+const {ids,headers,role}=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const fields=['vote','kind','anchor','reason','seconds','note'];
+const key='dual250-review-'+role+'-'+ids[0];
+let answers={}, index=0;
+try {
+ const saved=JSON.parse(localStorage.getItem(key)||'{}');
+ answers=saved.answers||{};
+ index=ids.includes(saved.current)?ids.indexOf(saved.current):0;
+} catch { $('warning').hidden=false; }
+function save(){
+ try{localStorage.setItem(key,JSON.stringify({answers,current:ids[index]}));}
+ catch{$('warning').hidden=false;}
+}
+function validAnchor(value){
+ return value.trim().split(/[;；]/).every(pair=>{
+  const parts=pair.trim().split(/[,，]/);
+  return parts.length===2 && parts.every(raw=>{
+   const match=raw.trim().match(/^(\d+(?:\.\d+)?)\s*[%％]$/);
+   return match && Number(match[1])<=100;
+  });
+ });
+}
+function complete(id){
+ const a=answers[id];
+ return a && ['T','N','U'].includes(a.vote) && a.reason.trim() &&
+  Number.isSafeInteger(Number(a.seconds)) && Number(a.seconds)>0 &&
+  (a.vote!=='T'||(a.kind && validAnchor(a.anchor)));
+}
+function progress(){
+ const done=ids.filter(complete).length;
+ $('count').textContent='已完成 '+done+' / '+ids.length;
+ $('progress').value=done;
+}
+function render(){
+ const id=ids[index], a=answers[id]||{};
+ $('position').textContent='第 '+(index+1)+' / '+ids.length+' 张';
+ $('card').textContent=id;
+ $('picture').src='cards/'+id+'.png';
+ fields.forEach(k=>$(k).value=a[k]||'');
+ $('specific').hidden=a.vote!=='T';
+ $('prev').disabled=index===0;
+ $('next').disabled=index===ids.length-1;
+ $('message').textContent='';
+ progress();
+}
+function go(i){index=i;render();save();}
+fields.forEach(k=>$(k).addEventListener('input',()=>{
+ const a=Object.fromEntries(fields.map(f=>[f,$(f).value]));
+ answers[ids[index]]=a;
+ $('specific').hidden=a.vote!=='T';
+ $('message').textContent='';
+ progress();save();
+}));
+$('prev').onclick=()=>go(index-1);
+$('next').onclick=()=>go(index+1);
+function missing(){
+ const i=ids.findIndex(id=>!complete(id));
+ if(i>=0){go(i);$('message').textContent='本卡尚未完成。请核对判断、依据和正整数用时；T 还需类型和有效的百分比锚点。';}
+ else $('message').textContent='所有卡片均已完成，可导出正式 CSV。';
+ return i>=0;
+}
+$('missing').onclick=missing;
+$('zoom').onclick=()=>{$('large').src=$('picture').src;$('viewer').showModal();};
+$('close').onclick=()=>$('viewer').close();
+function download(draft){
+ if(!draft && missing())return;
+ const rows=ids.map(id=>{
+  const a=answers[id]||{};
+  return [id,role,a.vote,a.vote==='T'?a.kind:'',a.vote==='T'?a.anchor:'',a.reason,a.seconds,a.note];
+ });
+ const csv=[headers,...rows].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
+ const url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+ const link=document.createElement('a');link.href=url;link.download=role+(draft?'_draft':'_review')+'.csv';link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),3000);
+ $('message').textContent=draft?'草稿已导出。':'正式答卷已导出，请保留首轮副本。';
+}
+$('draft').onclick=()=>download(true);
+$('finish').onclick=()=>download(false);
+render();
+</script></html>
