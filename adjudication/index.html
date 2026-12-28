@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>建筑变化 · 最终裁决 201</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f5;color:#183639;font:16px/1.55 system-ui,sans-serif}
+header{background:#14383b;color:white;padding:15px 4%}
+main,header>div{max-width:1320px;margin:auto}
+main{padding:16px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.spread{justify-content:space-between}
+progress{accent-color:#64cfb2;width:128px;height:10px}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid #b8ccca;background:white;border-radius:9px;padding:9px 12px;min-height:44px;max-width:100%}
+button,summary{cursor:pointer}
+button:disabled,select:disabled{opacity:.5;cursor:default}
+button:hover:not(:disabled){border-color:#00716a}
+.primary,button[aria-pressed=true]{background:#096760;color:white;border-color:#096760}
+header button{color:#133638}
+small,.hint{font-size:14px;color:#536e70}
+section,aside,details{border:1px solid #dce6e5;background:white;border-radius:14px;padding:15px;min-width:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr);gap:14px;align-items:start}
+nav{margin-bottom:12px}
+#picture{display:block;cursor:zoom-in;width:100%;aspect-ratio:988/880;object-fit:contain;border-radius:9px;background:#1b2331;margin:10px auto}
+label{display:block;font-weight:600;margin:13px 0 5px}
+textarea,aside select{width:100%}
+textarea{resize:vertical;display:block}
+#votes button{flex:1;min-width:82px;padding:10px 2px}
+#votes b{display:block;font-size:20px}
+#votes span{font-size:14px}
+p{margin:9px 0}
+#evidence{margin:12px 0;padding:10px;background:#f4f8f7;overflow-wrap:anywhere;white-space:pre-wrap}
+#save{font-size:14px;color:#b6f1dd}
+#alert,.warn{background:#fff2df;color:#883c00;padding:10px;border-radius:8px}
+#alert{position:sticky;top:0;z-index:2}
+#alert:empty,#note:empty{display:none}
+#note{color:#974310}
+#completion{font-weight:bold;color:#046859}
+details{margin:12px 0}
+dialog{width:min(660px,96vw);max-height:92dvh;overflow:auto;color:inherit;border:0;border-radius:16px;padding:18px}
+dialog::backdrop{background:#0a2026aa}
+#viewer{width:96vw}
+#viewer div{overflow:auto;max-height:76vh}
+#large{width:max(100%,988px)}
+h2{font-size:20px;margin:0}
+#output{font:14px/1.4 monospace;margin:10px 0}
+#jump{max-width:175px}
+[hidden]{display:none!important}
+@media(max-width:800px){
+.grid{grid-template-columns:1fr;gap:9px}
+main{padding:9px}header{padding:10px 13px}
+section,aside{padding:11px}
+button,select{padding:8px}
+nav button{flex:1;font-size:14px;align-self:stretch}
+.row{gap:6px}
+progress{width:86px}
+}
+</style>
+<header><div class="row spread">
+<strong>建筑变化标签　/　最终裁决</strong>
+<div class="row"><b id="total"></b><progress id="bar" max="201"></progress></div>
+<button id="backup">备份与导出</button>
+</div><div id="save" role="status"></div></header>
+<main>
+<p role="alert" id="alert"></p>
+<nav class="row">
+<button id="levir"></button><button id="whu"></button>
+<button id="missing">定位未完成</button>
+</nav>
+<div class="grid">
+<section>
+<div class="row spread"><strong id="position"></strong><select id="jump" aria-label="跳转裁决编号"></select></div>
+<img id="picture" alt="A、B 时相，原标签与叠加图，点击放大">
+<p class="warn" id="broken" hidden>原图未加载成功。<button id="retry">重试加载图卡</button></p>
+<div class="row spread"><button id="prev">上一张</button><button id="zoom">放大查看</button><button id="next">下一张</button></div>
+<p class="hint">只判读青框内的建筑变化。A、B 为两期影像，白色与粉色为原变化标签。</p>
+</section>
+<aside>
+<div class="row spread"><strong>最终判断</strong><small id="date"></small></div>
+<div id="votes" class="row" role="group" aria-label="最终判断">
+<button data-vote="T"><b>T</b><span>确认错误</span></button>
+<button data-vote="N"><b>N</b><span>未见明确错误</span></button>
+<button data-vote="U"><b>U</b><span>无法判断</span></button>
+</div>
+<label for="kind">错误类型 <small>仅 T 必选</small></label>
+<select id="kind"><option value="">请选择类型</option><option>漏标</option><option>背景误标</option><option>边界偏小</option><option>边界偏大</option><option>局部缺失</option><option>其他</option><option id="undecided">类型未定</option></select>
+<label for="reason">裁决理由 <small>必填</small></label>
+<textarea id="reason" rows="4" maxlength="3000" placeholder="写明框内位置、A/B 变化和标签依据；证据不足时说明原因。"></textarea>
+<div class="row spread" style="margin-top:12px"><span id="completion"></span><button class="primary" id="advance">确认并继续</button></div>
+<p id="note" role="status"></p>
+<details id="references"><summary>查看双人初审依据</summary>
+<p class="hint">选择管理员提供的「裁决参考_双人原票.json」。仅在本页读取，不上传、不代填。刷新后需重新选择。</p>
+<input type="file" id="reference" accept=".json,application/json" aria-label="载入初审依据">
+<div id="evidence"></div></details>
+<p class="hint">每次修改自动保存到当前浏览器，不跨设备同步。两批共 201 张，定位未完成会跨批查找。建议每 20 张备份一次，退出微信前务必另存。</p>
+<button id="tools">导出 CSV / 微信分段 / 恢复</button>
+</aside>
+</div>
+</main>
+<dialog id="viewer"><button id="closeView">关闭大图</button><div><img id="large" alt="裁决原图"></div></dialog>
+<dialog id="panel">
+<div class="row spread"><h2>备份与导出</h2><button id="close">返回裁决</button></div>
+<p id="info"></p>
+<div class="row"><button id="csv" class="primary">导出 CSV</button><button id="download">下载 JSON</button></div>
+<p class="hint">CSV 含全部 201 行，未完成项标为草稿。下载后请检查文件；微信拦截下载时请用下方分段复制。</p>
+<select id="mode" aria-label="复制方式"><option value="parts">微信分段 JSON</option><option value="whole">完整 JSON</option><option value="csv">CSV 文本</option></select>
+<p id="batch" class="hint"></p>
+<div class="row spread" id="paging"><button id="back">上一段</button><b id="counter"></b><button id="forward">下一段</button></div>
+<textarea readonly id="output" rows="5" aria-label="待复制内容"></textarea>
+<button class="primary" id="copy">复制这一段</button>
+<p id="feedback" role="status"></p>
+<details><summary>从 JSON 恢复进度</summary>
+<p class="hint">选择完整 JSON 文件，或粘贴完整 JSON / 同一批次的全部分段（每段一行）。只补入本机没有的答卷，冲突时停止。</p>
+<input type="file" id="file" accept=".json,application/json" aria-label="导入备份">
+<textarea id="paste" rows="3" placeholder="粘贴备份"></textarea><button id="restore">检查并恢复</button>
+<p id="restoreStatus" role="alert"></p></details>
+</dialog>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const version = 'joint201-20261228-v1';
+const key = 'adjudication:' + version;
+const cards = Array.from({length:201}, (_,index) =>
+  (index < 115 ? 'L' : 'W') + String(index < 115 ? index+1 : index-114).padStart(3,'0'));
+const dataset = code => code.startsWith('L') ? 'LEVIR-CD' : 'WHU-CD';
+const types = [...el('kind').options].slice(1).map(option => option.value);
+const allowUnknown = code => ['L037','L056'].includes(code);
+const votes = ['T','N','U'];
+let answers = {}, current = cards[0], evidence = null;
+let baseline = null, blocked = false;
+const validKind = (code,kind) => types.includes(kind) && (kind !== '类型未定' || allowUnknown(code));
+function complete(code) {
+  const item = answers[code];
+  return !!(item && votes.includes(item.vote) && item.reason.trim() && item.date &&
+    (item.vote !== 'T' || validKind(code,item.kind)));
+}
+function today() {
+  const now = new Date();
+  return new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+function validate(data) {
+  if (data?.version !== version || !cards.includes(data.current) || !data.answers ||
+      typeof data.answers !== 'object' || Array.isArray(data.answers)) throw Error('不是本批裁决备份');
+  for (const [code,item] of Object.entries(data.answers)) {
+    if (!cards.includes(code) || !item || !['',...votes].includes(item.vote) ||
+        !(item.kind === '' || (item.vote === 'T' && validKind(code,item.kind))) ||
+        typeof item.reason !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(item.date))
+      throw Error('记录格式不符：'+code);
+  }
+  return data;
+}
+function snapshot() {
+  return JSON.stringify({version,current,answers});
+}
+function warn() {
+  el('save').textContent = '本页进度未安全写入';
+  el('alert').textContent = '本机存储不可用、存档异常或其他页面修改了进度。为防覆盖已停止写入，请立即备份 JSON，勿刷新。';
+  blocked = true;
+}
+try {
+  baseline = localStorage.getItem(key);
+  if (baseline !== null) ({answers,current} = validate(JSON.parse(baseline)));
+  el('save').textContent = baseline === null ? '本机未发现裁决存档 · 仅保存在当前浏览器' : '已恢复本机进度 · 非云端同步';
+} catch { warn(); }
+function save() {
+  if (blocked) return;
+  try {
+    if (localStorage.getItem(key) !== baseline) return warn();
+    const value = snapshot();
+    localStorage.setItem(key,value);
+    if (localStorage.getItem(key) !== value) return warn();
+    baseline = value;
+    el('save').textContent = '已保存到本机 · '+new Date().toLocaleTimeString()+' · 请定期备份';
+  } catch { warn(); }
+}
+window.addEventListener('storage', event => {
+  if ((event.key===key || event.key===null) && event.newValue!==baseline) warn();
+});
+window.addEventListener('beforeunload',event=>{
+  if (blocked) { event.preventDefault(); event.returnValue=true; }
+});
+function progress() {
+  const done = cards.filter(complete);
+  const first = done.filter(code=>code.startsWith('L')).length;
+  el('total').textContent = done.length+' / 201';
+  el('bar').value = done.length;
+  el('levir').textContent = 'LEVIR-CD '+first+'/115';
+  el('whu').textContent = 'WHU-CD '+(done.length-first)+'/86';
+  el('completion').textContent = complete(current) ? '本卡已填完' : '本卡未完成';
+  el('date').textContent = answers[current]?.date || '自动记录日期';
+  el('jump').selectedOptions[0].textContent = label(current);
+}
+function label(code) {
+  return code+(complete(code)?' ✓':' · 待完成');
+}
+function showEvidence() {
+  el('evidence').textContent = evidence ? evidence[current].map((row,index)=>
+    'R'+(index+1)+' · '+row.filter(Boolean).join(' ｜ ')).join('\n\n') : '尚未载入原票';
+}
+el('reference').onchange = async event => {
+  try {
+    const data = JSON.parse(await event.target.files[0].text());
+    if (!cards.every(code => Array.isArray(data[code]) && data[code].length===2 &&
+      data[code].every(row=>Array.isArray(row) && row.length===3 && votes.includes(row[0]) &&
+      row.every(value=>typeof value==='string')))) throw Error();
+    evidence = data;
+    showEvidence();
+  } catch { evidence=null; el('evidence').textContent='请选择 201 张裁决参考文件。'; }
+};
+function setVote(vote) {
+  for (const button of document.querySelectorAll('[data-vote]'))
+    button.setAttribute('aria-pressed',String(button.dataset.vote===vote));
+  el('kind').disabled = vote !== 'T';
+  if (vote !== 'T') el('kind').value = '';
+}
+function change() {
+  const vote = document.querySelector('[data-vote][aria-pressed=true]')?.dataset.vote || '';
+  answers[current] = {vote,kind:el('kind').value,reason:el('reason').value,date:today()};
+  el('note').textContent='';
+  save();
+  progress();
+}
+for (const button of document.querySelectorAll('[data-vote]'))
+  button.onclick = () => { setVote(button.dataset.vote); change(); };
+el('kind').onchange = change;
+el('reason').oninput = change;
+const last = {L:'L001',W:'W001'};
+function render() {
+  last[current[0]]=current;
+  const index = cards.indexOf(current);
+  const item = answers[current] || {};
+  el('jump').replaceChildren(...cards.map(code=>new Option(label(code),code)));
+  el('jump').value=current;
+  el('position').textContent=dataset(current)+' · '+current;
+  el('levir').setAttribute('aria-pressed',String(index<115));
+  el('whu').setAttribute('aria-pressed',String(index>=115));
+  el('broken').hidden=true;
+  loadCard('cards/'+current+'.png');
+  el('prev').disabled=index===0;
+  el('next').disabled=index===200;
+  el('undecided').hidden=!allowUnknown(current);
+  el('undecided').disabled=!allowUnknown(current);
+  el('kind').value=item.kind || '';
+  el('reason').value=item.reason || '';
+  setVote(item.vote);
+  el('note').textContent='';
+  showEvidence();
+  progress();
+}
+function go(code) {
+  if (!code) return;
+  current=code;
+  save();
+  render();
+  window.scrollTo(0,0);
+}
+function missing() {
+  const start=cards.indexOf(current)+1;
+  const next=cards.slice(start).concat(cards.slice(0,start)).find(code=>!complete(code));
+  if (next) go(next);
+  else openBackup();
+}
+function loadCard(url) {
+  const image=el('picture');
+  image.style.visibility='hidden';
+  el('zoom').disabled=true;
+  el('broken').hidden=true;
+  image.onload=()=>{
+    image.style.visibility='visible';
+    el('zoom').disabled=false;
+  };
+  image.onerror=()=>{el('broken').hidden=false;};
+  image.src=url;
+}
+el('retry').onclick=()=>loadCard('cards/'+current+'.png?retry='+Date.now());
+el('levir').onclick=()=>go(last.L);
+el('whu').onclick=()=>go(last.W);
+el('jump').onchange=event=>go(event.target.value);
+el('prev').onclick=()=>go(cards[cards.indexOf(current)-1]);
+el('next').onclick=()=>go(cards[cards.indexOf(current)+1]);
+el('missing').onclick=missing;
+el('advance').onclick=()=>{
+  if (!complete(current)) el('note').textContent='请填写判断和具体理由，T 还需选择类型。';
+  else missing();
+};
+el('picture').onclick=el('zoom').onclick=()=>{
+  el('large').src=el('picture').src;
+  el('viewer').showModal();
+};
+el('closeView').onclick=()=>el('viewer').close();
+function csvText() {
+  const lines=[['数据集','裁决编号','最终判断','错误类型','裁决理由','日期','填写状态']];
+  for (const code of cards) {
+    const item=answers[code] || {};
+    lines.push([dataset(code),code,item.vote,item.kind,item.reason,item.date,complete(code)?'已完成':'未完成']);
+  }
+  return lines.map(line=>line.map(value=>'"'+(value || '').replace(/"/g,'""')+'"').join(',')).join('\r\n')+'\r\n';
+}
+let formats, part, batch, filename;
+function openBackup() {
+  const done=cards.filter(complete).length;
+  const raw=snapshot();
+  batch=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+  filename='裁决201_'+(done===201?'完整':'草稿')+'_'+done+'_'+batch;
+  const chunks=raw.match(/[\s\S]{1,850}/gu);
+  formats={whole:[raw],csv:[csvText()],parts:chunks.map((data,index)=>
+    JSON.stringify({version,batch,part:index+1,total:chunks.length,data}))};
+  part=0;
+  el('info').textContent='本次快照：已完成 '+done+' / 201，剩余 '+(201-done)+' 张。';
+  el('csv').textContent=done===201?'导出正式 CSV':'导出草稿 CSV';
+  el('mode').value='parts';
+  el('restoreStatus').textContent='';
+  displayPart();
+  el('panel').showModal();
+}
+function displayPart() {
+  const mode=el('mode').value;
+  const list=formats[mode];
+  el('output').value=list[part];
+  el('paging').hidden=mode!=='parts';
+  el('batch').textContent=mode==='parts'?'批次 '+batch+' · 请逐段发给自己，每段一条消息。重新打开会生成新批次，不要混用。':'长按文本框也可全选复制。';
+  el('counter').textContent=(part+1)+' / '+list.length;
+  el('back').disabled=part===0;
+  el('forward').disabled=part===list.length-1;
+  el('copy').textContent=mode==='parts'?'复制第 '+(part+1)+' 段':'复制全部';
+  el('feedback').textContent='';
+}
+el('tools').onclick=el('backup').onclick=openBackup;
+el('close').onclick=()=>el('panel').close();
+el('mode').onchange=()=>{part=0;displayPart();};
+el('back').onclick=()=>{part--;displayPart();};
+el('forward').onclick=()=>{part++;displayPart();};
+el('copy').onclick=async()=>{
+  const value=el('output').value;
+  let ok=false;
+  try {await navigator.clipboard.writeText(value);ok=true;}
+  catch {
+    if (value!==el('output').value) return;
+    el('output').focus();
+    el('output').select();
+    try {ok=document.execCommand('copy');} catch {}
+  }
+  if (value===el('output').value) el('feedback').textContent=ok?'已复制，请粘贴核实后继续。':'请长按文本框，全选并复制。';
+};
+function download(text,extension) {
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([text],{type:extension==='csv'?'text/csv;charset=utf-8':'application/json'}));
+  link.download=filename+'.'+extension;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),15000);
+  el('feedback').textContent='已请求下载，请检查文件。若被微信拦截，请分段复制。';
+}
+el('csv').onclick=()=>download('\uFEFF'+formats.csv[0],'csv');
+el('download').onclick=()=>download(formats.whole[0],'json');
+function parseBackup(text) {
+  const entries=text.split(/\r?\n/).map(line=>line.trim()).filter(line=>line.startsWith('{')).map(line=>JSON.parse(line));
+  if (entries.length===1 && entries[0].answers) return validate(entries[0]);
+  if (!entries.length) throw Error('找不到 JSON');
+  const first=entries[0];
+  const parts=new Map();
+  for (const row of entries) {
+    if (row.version!==version || !row.batch || row.batch!==first.batch || row.total!==first.total ||
+        !Number.isInteger(row.total) || !Number.isInteger(row.part) || row.part<1 || row.part>row.total ||
+        typeof row.data!=='string' || (parts.has(row.part) && parts.get(row.part)!==row.data))
+      throw Error('分段混批或格式错误');
+    parts.set(row.part,row.data);
+  }
+  if (parts.size!==first.total) throw Error('分段不齐：收到 '+parts.size+' / '+first.total);
+  return validate(JSON.parse(Array.from({length:first.total},(_,index)=>parts.get(index+1)).join('')));
+}
+el('file').onchange=async event=>{
+  try {el('paste').value=await event.target.files[0].text();}
+  catch {el('restoreStatus').textContent='文件读取失败，请粘贴 JSON。';}
+};
+el('restore').onclick=()=>{
+  try {
+    const imported=parseBackup(el('paste').value);
+    for (const [code,item] of Object.entries(imported.answers)) {
+      if (answers[code] && ['vote','kind','reason','date'].some(field=>answers[code][field]!==item[field]))
+        throw Error(code+' 存在冲突，未覆盖。请在空白浏览器中恢复。');
+    }
+    if (!confirm('备份含 '+Object.keys(imported.answers).length+' 条记录（含草稿），确认合并？')) return;
+    answers={...imported.answers,...answers};
+    el('panel').close();
+    go(imported.current);
+  } catch (error) {el('restoreStatus').textContent=error.message;}
+};
+render();
+</script>
+</html>
