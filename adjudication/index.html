@@ -42,6 +42,16 @@ p{margin:9px 0}
 details{margin:12px 0}
 dialog{width:min(660px,96vw);max-height:92dvh;overflow:auto;color:inherit;border:0;border-radius:16px;padding:18px}
 dialog::backdrop{background:#0a2026aa}
+body:has(dialog[open]){overflow:hidden}
+#guide{padding:0;max-height:90vh;max-height:90dvh;overscroll-behavior:contain}
+#guideTop{position:sticky;top:0;background:white;padding:12px 16px;border-bottom:1px solid #dce6e5}
+#topics{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}
+#topics button{font-size:clamp(13px,3.7vw,16px);padding:6px 0}
+#guide article{padding:4px 17px 14px;line-height:1.65}
+#guide h3{font-size:17px;color:#096760;margin:15px 0 4px}
+#guide .rule{background:#e9f5f2;border-left:4px solid #096760;padding:10px 12px}
+#guide p{margin:6px 0}
+#guideTop h2{font-size:18px}
 #viewer{width:96vw}
 #viewer div{overflow:auto;max-height:76vh}
 #large{width:max(100%,988px)}
@@ -62,7 +72,7 @@ progress{width:86px}
 <header><div class="row spread">
 <strong>建筑变化标签　/　最终裁决</strong>
 <div class="row"><b id="total"></b><progress id="bar" max="201"></progress></div>
-<button id="backup">备份与导出</button>
+<div class="row"><button data-guide="standard">裁决指南</button><button id="backup">备份与导出</button></div>
 </div><div id="save" role="status"></div></header>
 <main>
 <p role="alert" id="alert"></p>
@@ -79,7 +89,7 @@ progress{width:86px}
 <p class="hint">只判读青框内的建筑变化。A、B 为两期影像，白色与粉色为原变化标签。</p>
 </section>
 <aside>
-<div class="row spread"><strong>最终判断</strong><small id="date"></small></div>
+<div class="row spread" style="margin-bottom:8px"><strong>最终判断</strong><small id="date"></small><button data-guide="dispute">分歧怎么判？</button></div>
 <div id="votes" class="row" role="group" aria-label="最终判断">
 <button data-vote="T"><b>T</b><span>确认错误</span></button>
 <button data-vote="N"><b>N</b><span>未见明确错误</span></button>
@@ -100,7 +110,70 @@ progress{width:86px}
 </aside>
 </div>
 </main>
-<dialog id="viewer"><button id="closeView">关闭大图</button><div><img id="large" alt="裁决原图"></div></dialog>
+<dialog id="viewer"><button id="closeView">关闭大图</button> <button data-guide="standard">裁决指南</button><div><img id="large" alt="裁决原图"></div></dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div id="guideTop">
+<div class="row spread"><h2 id="guideTitle">裁决指南 · <span id="guideCode"></span></h2><button id="closeGuide" autofocus>返回裁决</button></div>
+<div id="topics" role="group" aria-label="指南栏目">
+<button data-topic="standard">判定标准</button>
+<button data-topic="dispute">分歧处理</button>
+<button data-topic="types">错误类型</button>
+<button data-topic="workflow">操作备份</button>
+</div>
+</div>
+<article id="standard">
+<p class="rule"><b>先独立看图，再读两人的依据，最后回到图上验证。</b>每张只给一个最终判断。保留两份原票，不按身份、理由长短或票数选边。</p>
+<h3>只判断青框内的建筑变化</h3>
+<p>先比 A、B 同一位置的屋顶、轮廓和稳定物体，再核对标签。白色和粉色均表示标出的变化，框外仅供定位。新建、拆除都可能应标白，不能因 B 是空地就判误标。</p>
+<h3>T · 确认错误</h3>
+<p>能指出框内具体位置，影像显示的建筑变化或未变化事实与标签明确矛盾。选类型并写明证据。</p>
+<h3>N · 未见明确错误</h3>
+<p>关键区域看得清，核对两期影像和标签后没有明确矛盾。N 不保证每个像素都正确。</p>
+<h3>U · 无法判断</h3>
+<p>遮挡、阴影、配准、分辨率或上下文使你既不能确认错误，也不能排除疑点。说明受影响的位置和原因。未看完留草稿，不用 U 占位。</p>
+<h3>先排除表观变化</h3>
+<p>色差、季节变化和阴影不能单独证明建筑增减。若多个稳定物体同向偏移，先考虑视角或配准；偏移妨碍判断时选 U。图未加载请重试。保持对模型、方法和排名的盲态。</p>
+</article>
+<article id="dispute" hidden>
+<p class="rule"><b>看得清、排除了疑点才判 N。无法核实判 U。能定位明确矛盾判 T。</b>下列数量是原票分布，不是裁决配额。</p>
+<h3>U 与 N · 100 张</h3>
+<p>放大争议位置，核对“看不清”的障碍是否仍在。若遮挡不影响关键部位且标签相符，判 N；若关键轮廓仍不可辨，判 U。发现明确矛盾可判 T。</p>
+<h3>U 与 T · 48 张</h3>
+<p>按 T 的依据查找建筑增减或误标。排除阴影、视角和整体错位后，矛盾仍成立判 T；疑点仍在判 U；能证实只是表观差异且标签合理判 N。</p>
+<h3>T 与 N · 51 张</h3>
+<p>先核实两人说的是不是同一处，再逐处检查。框内有一处明确矛盾即可判 T。看得清且疑点均被排除判 N；缺关键证据判 U，不用 U 调和意见。</p>
+<h3>均为 T，类型不同 · 2 张</h3>
+<p>先确认两人是否指向同一错误。错误确定但类型难分时，仅 L037、L056 可保留 T 并选“类型未定”。如果错误本身不能确认，重新按 T/N/U 判断。具体区别见“错误类型”。</p>
+<p class="rule">依据只写“1”时，不推测初审员的意思。即使自己参与过初审，也按同一标准重新看图。</p>
+</article>
+<article id="types" hidden>
+<p class="rule">仅 T 选择错误类型；N、U 留空。多处错误以证据最清楚的一处为主，其他问题写入理由。</p>
+<h3>漏标 / 背景误标</h3>
+<p><b>漏标：</b>可确认的独立变化目标整个没标。</p>
+<p><b>背景误标：</b>标签标白，但能确认该处没有建筑变化。</p>
+<h3>边界偏小 / 边界偏大</h3>
+<p>同一目标已标，外沿明显内缩选<b>边界偏小</b>，明显扩到未变化区域选<b>边界偏大</b>。先排除错位、放大锯齿与轻微贴边偏差。</p>
+<h3>局部缺失 / 其他</h3>
+<p>主体已标，但缺少一块可辨认的局部结构，选<b>局部缺失</b>。已确认错误但上述类别不适用，选<b>其他</b>并说明。</p>
+<h3>两张类型分歧卡：核查问题，不是预判</h3>
+<p><b>L037：</b>是独立建筑整个漏标，还是已标主体局部缺失？</p>
+<p><b>L056：</b>是整个漏标，还是同一目标已标、轮廓内缩？</p>
+<p>这两张确认同一错误但仍无法区分类型时，可选“类型未定”。</p>
+</article>
+<article id="workflow" hidden>
+<h3>1 · 核对初审依据</h3>
+<p>建议电脑 Chrome，只开一个裁决页。先独立看图，再展开“查看双人初审依据”，选择“裁决参考_双人原票.json”。只在本机读取，刷新后需重选。</p>
+<h3>2 · 写理由，点“确认并继续”</h3>
+<p>写清位置、两期差异与标签关系，或判断障碍。以下为示例，不是当前卡的答案：</p>
+<p><b>T：</b>框左上 A 为空地，B 新增独立屋顶，标签全黑，判漏标。</p>
+<p><b>N：</b>框中 A 有房屋，B 已拆除，白区覆盖原屋址，未见矛盾。</p>
+<p><b>U：</b>框右侧 B 被树冠遮挡，无法确认 A 中屋顶是否仍在，不能核实白区。</p>
+<h3>3 · 备份与恢复</h3>
+<p>自动记录日期，仅保存在当前浏览器。每 20 张和退出前，点“备份与导出”下载 JSON。微信受限时逐条发送同一批次的全部分段，核对编号，不混批。</p>
+<p>“从 JSON 恢复进度”用裁决备份，不用初审参考文件。导入只补空缺，遇到冲突先保留两份备份。</p>
+<p class="rule"><b>保存失败时先备份，勿刷新。</b>用“定位未完成”查漏。LEVIR-CD 115 张、WHU-CD 86 张，达到 201/201 后另存正式 CSV 和完整 JSON，确认文件能打开再关闭。不得覆盖初审原票。</p>
+</article>
+</dialog>
 <dialog id="panel">
 <div class="row spread"><h2>备份与导出</h2><button id="close">返回裁决</button></div>
 <p id="info"></p>
@@ -291,6 +364,24 @@ el('picture').onclick=el('zoom').onclick=()=>{
   el('viewer').showModal();
 };
 el('closeView').onclick=()=>el('viewer').close();
+function showTopic(topic) {
+  for (const button of document.querySelectorAll('[data-topic]')) {
+    const selected=button.dataset.topic===topic;
+    button.setAttribute('aria-pressed',String(selected));
+    el(button.dataset.topic).hidden=!selected;
+  }
+  el('guide').scrollTop=0;
+}
+for (const button of document.querySelectorAll('[data-topic]'))
+  button.onclick=()=>showTopic(button.dataset.topic);
+for (const button of document.querySelectorAll('[data-guide]'))
+  button.onclick=()=>{
+    el('guideCode').textContent=current;
+    el('closeGuide').textContent=el('viewer').open?'返回大图':'返回裁决';
+    showTopic(button.dataset.guide);
+    el('guide').showModal();
+  };
+el('closeGuide').onclick=()=>el('guide').close();
 function csvText() {
   const lines=[['数据集','裁决编号','最终判断','错误类型','裁决理由','日期','填写状态']];
   for (const code of cards) {
