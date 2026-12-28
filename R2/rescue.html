@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>R2 · 审核记录抢救</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:20px 16px 40px;max-width:640px;background:#f1f5f4;color:#17383c;font:16px/1.55 system-ui,sans-serif}
+h1{font-size:24px;margin:0}h2{font-size:20px;margin:0 0 8px}
+section{margin:16px 0;background:white;border-radius:14px;padding:16px}
+p{margin:8px 0}
+strong{color:#99420e}
+button,select,textarea{font:inherit;color:inherit;padding:10px;border:1px solid #93adaa;border-radius:9px;background:white}
+select,textarea,#copy{width:100%;margin:6px 0}
+textarea{font:14px/1.4 monospace;resize:vertical}
+button{cursor:pointer;min-height:46px}
+#copy{background:#126064;color:white;border:none;font-weight:bold}
+button:disabled{opacity:.45}
+nav{display:flex;align-items:center;justify-content:space-between}
+#message{font-weight:bold}
+#missing{overflow-wrap:anywhere;max-height:180px;overflow:auto}
+</style>
+<h1>R2 · 审核记录抢救</h1>
+<p>只读本机保存的数据，不上传，不改动原答卷。原页面内存中未保存的内容无法读取。</p>
+<section>
+<h2 id="total">正在读取…</h2>
+<div id="counts"></div>
+<strong id="notice">如长时间没有结果，请截图联系管理员。</strong>
+<details id="details" hidden><summary>查看未完成或未读到的卡号</summary><p id="missing"></p></details>
+</section>
+<section id="export" hidden>
+<h2>备份到电脑</h2>
+<p>先复制完整 JSON。发不出去就选择分段，每段单独发送，保留编号。请只发给指定接收人。</p>
+<select id="format" aria-label="备份格式">
+<option value="json">完整 JSON（推荐）</option>
+<option value="parts">微信分段 JSON</option>
+<option value="csv">CSV 文本（含空白卡位）</option>
+</select>
+<nav id="nav" hidden><button id="prev">上一段</button><b id="page"></b><button id="next">下一段</button></nav>
+<button id="copy">复制</button>
+<p id="message" role="status"></p>
+<textarea readonly id="output" rows="7" aria-label="备份文本" spellcheck="false"></textarea>
+<p>复制失败时，长按文本框 → 全选 → 复制。粘贴核实后再继续。收到完整性确认前，请保留原审核页和备份。</p>
+</section>
+<script id="data" type="application/json">{"role": "R2", "headers": ["匿名卡号", "读者", "判断_T_N_U", "错误类型", "判定依据或不确定原因"], "batches": {"LEVIR-CD": ["W736EC539BA40", "W1C9B85E380B2", "W55DEC373DB8D", "W88C8086ACAFD", "W11B75E6987F6", "W6240A258773C", "W6F0ADFF8ED14", "W12917C3E5C53", "W97241D2EA882", "W435786B28189", "WC3EAD9F4D291", "W9CE9359DB153", "W28E12E29FA49", "W4423907F44C3", "WABECDC0B285F", "WDF744665AD92", "W7D46E7D5AE2F", "W147544550728", "WBFF4CE3E2628", "W8B76CC112507", "WB1BDB82C7909", "W5FB12DE1BB73", "W134EF32CC48A", "WCED2A5257AC3", "W6C809EA576B1", "WEE88978CB4E5", "W8C38EF0FFB7D", "WD9D794D63C3C", "WD1746771CA94", "WAF649447ACE5", "W73436BAF2F63", "W1DD9B688BF69", "W150D9F552CC3", "WAE23B335F923", "W93222B480780", "WEE76FF50141C", "W9C1A3ED27993", "WF5A0071FFBBE", "W36C7543EE17C", "WA8977054356F", "W328C692CD9FC", "W1B1BE4D68E0D", "WFEC76D1295C6", "WD378E37D3501", "WFDE943EDA176", "WD1BD9356243F", "W4C016F90A055", "W5637D5BFA1B2", "W20FBB3A6E8FA", "W9791FFCAA784", "W9DDF9C926129", "W35F121CB3966", "WCFECD1BA3994", "W391530118141", "W3E76F5AD68CD", "W01BB2936D3FD", "W4D86584DC34A", "W18B08FC79A3F", "W83E84BEEA950", "WD370AD244288", "WBD851E759766", "W342ECFDF0B7F", "W70EBCEFADC80", "W9F6B96552BAC", "W08D0FF532431", "W41C3610AFAE5", "WA1973421A4F2", "W5DBC8960BF34", "WFD299E26ED5E", "W57374AA3E77A", "WF4A578110052", "W115A95611777", "W1EAA8E6F431C", "W2F01657D232A", "WF27908B8A12B", "WF8860A5F1346", "W885108B92D70", "WF850A3D2A1ED", "WD383C73A953C", "W0AC733BAE100", "W99F33ED84318", "W548CA0428334", "W6348BB119120", "W5A6FC6DDA9B0", "W48581E65ABF3", "W5DC7241D3428", "W389D8A9AAD2F", "W3498023BD1AD", "W28FAB4AAD1A9", "W952E1BA58956", "W75505AA3D76A", "W2F2164D6AC7A", "W59301688B04C", "W14B9ED4466D3", "W413E499BC8B9", "WE343DA461710", "WFD04C7E2B9F4", "W0AC24A6AAD91", "WC3F549DE98AF", "W1432984A9BE6", "WF2FB24DB0809", "W2E731926A9CC", "WC99D5FF00F97", "W33AF9E6FBEAB", "W383E438413DD", "W2ED5D2B6F21A", "W7AEC919DD705", "W51A780D58CB2", "W7415000E3127", "W8A45FF137205", "WECFBD8FD985C", "W347970275074", "WE6B0BDFAD2F5", "WE40F1B2040CB", "W5B445E57F68A", "W52B7AAD8E13D", "W1367EA00660F", "WBA09D2629D89", "W5C69A51EC767", "WB2CA3E1F7728", "W0327E7FC7811", "W163294C18188", "W6024C5871F3C", "W3787B5D6FF74", "W1D23F4109029", "WEEB31024A7D2", "W9C2CD1DB350E", "WF70EA9881CC7", "W8E2C726983CB", "W93F599E8D104", "WF0B885A97C45", "WF88E34682B6D", "W29F668B00CFB", "W295B1DDC8CB4", "W342B6AE39BBA", "WBF26BE36E57A", "W24684A97E31F", "W1EFD2B4260DE", "WF6B582579027", "W4CB407B2C17F", "W9D6D9B9429FB", "W07913F5F5211", "WF4244048C186", "WBDB6932C96D9", "W5323B0A53CE0", "W1974E4425686", "WFD027D6ABC1E", "W0D5AB598DF7B", "W8E66A9ADD5A6", "WCA230278264C", "WDC7330F61D80", "W6970AD22463B", "W3DA6E4A5FBE6", "WF83C220D087C", "W4F0AE1BF88EE", "WACB2F9C3A905", "W1C71A005961F", "WA71AC12A48EB", "W4A5C94C2952C", "W1B9FE83C3E74", "W3F8DE4DDD0C9", "W0308D4B327FD", "WB972C7A89DBD", "W1647A73D511B", "W3548F0B05BB9", "W8DFDEFD1AEE0", "W4FEB54ECEC93", "WBB21A0ABCC17", "WB67E5DBE21E0", "W9636B5E3A8C5", "W6C98C2CA465A", "W3A0A0323E551", "W9B2B526379FF", "W2D3D2721ED15", "W03D3F60024DE", "W66DF60BCEDCF", "W338EDFF01133", "W760DCD73F41C", "W3E8FA196DE0D", "W5F70ECED3354", "W4119878C1334", "W97D725ABAE75", "W8F6147C660D1", "WD48636803607", "W6DB3CB75663E", "W21CC4F21C15F", "W939359387E59", "W5A4E4DA59E01", "WD528FFBBED43", "WE6F33D1EA05C", "W48B95798B0AD", "W793B9CD302F1", "WFB93115A5980", "W2AFABC597558", "W988A4FC1B15D", "W170A04F49E7A", "WE56916215661", "W25A55309FCEA", "W0ACB63C8A526", "W7C4FDDD3FCCE", "WF48AE7D4B633", "WD8F62795C29C", "WA2E35054BD2E", "WA95DC0D114E3", "WDD95A3384263", "W72D1F0EE756C", "WB9DD885758AA", "WB2C65C08C9DD", "WCF0403753FA0", "W81B47A9A5047", "W2A044D9A7894", "WB334C0B298E3", "W3B4E7C2D6D66", "W82AE27D773D2", "WD06C3090A59D", "W3B34B3C093F1", "WAA8C54CAC0BF", "WAA5E1E8743E4", "W19BA1339D79A", "W56086F45872C", "WFED8630E8A6B", "W9A249C633A01", "WCA00F13BEE19", "WE77D6C71BE27", "W5C8DE5022577", "WE8C4F1D05C5F", "WED535111BB07", "WE8F2C900908B", "W0042677413FE", "W7F9C7365FE88", "W182D6A252766", "W40C550A49897", "W2812334E832D", "WBB406173EC4C", "W8AC7327134EB", "WD4D73E207068", "WE7355415790C", "W060147A7F450", "WB585E4AFB148", "W74CE0542E9B2", "WE93B0C1CFD67", "W91F43EC7E63E", "WB755C40F4EE5", "W2E9175125261", "W24185A808BCF", "W0DBE70DD104E", "W4B7CA82646F0", "W6C01CB4A79DF", "WBACD010A0FCE", "W181CFBBD6FD4"], "WHU-CD": ["W781723326B3A", "W7819F672924E", "W69978C35368F", "W93184B26B99C", "W234EA3247B03", "WA3BE20221898", "W3788B451B565", "W4F3F1C858F4B", "W6EF809C5C438", "W724ADE62ACC1", "WEF7336A9B451", "W92791EE5DEA9", "W4220518E98C9", "W07DBDE084593", "W3773CCE2A706", "WAEC9BE433C58", "W690F11686208", "W23AF97B79AF6", "WE668FD27A675", "W310D4E3AB616", "WBD940B439B09", "W3B88D9F709F5", "WAA7E25C325F9", "W6CE6EA7F8A0F", "W3213CB84296F", "W14141ABA73B9", "W795E2E4CCCD7", "W7A4CCCBB051D", "W969192A7C96A", "W01CFB0C693A2", "WB83F4E9AA46C", "W0D2C725E76C9", "W490BA759EB94", "WF73A9292765E", "W3B098EA2A408", "W8346DF1D024D", "WFDF74F96F07F", "WD204A05DBE8C", "WA7F5E785F820", "WE00D574543C5", "W89833D931D02", "W2BD7F15673BA", "W6BF082216F77", "WAA071D8523DF", "W742F74441A9D", "W9F404C7B5D52", "W7DC65A9344EF", "WD901C34A2D0A", "WB6F7B03DA1D7", "W5A097C8FBF93", "WE2A8639153CD", "WB8616AFC87AE", "W3948D98E9909", "W217A479C4E7F", "W5175EB652995", "W5D87749BABF6", "WCF677B00E375", "WDA8632B41BFA", "W4689BBCF2518", "WB41ED1DCA2F5", "W16C2AFE4B025", "W94FF3A9EB8E4", "W37AC07B07B59", "W442BCF227337", "WB3A51872BF8D", "W773AB5913005", "W1CE07721F6BF", "W7A7428614936", "WB23E1D85B572", "WA462B6256419", "W6E9C46DCC042", "W0BD4B583A74F", "WF98D8D659F37", "WFD1FE0A31C2D", "WFEA6C9C4525D", "WDD1FF46B8BEF", "W37C613482ED1", "W6A295DCBCB6D", "W7501668567AA", "W7B55E2C70E02", "WE7AA8A9CE033", "W53749A622472", "W7DFC4CD651B9", "WCA3890AFBE49", "W288F45081B1A", "W27AEFAC9E6B8", "W99146C649072", "W147156A00E22", "WF83B4ED6456C", "WAB7937A13C97", "W591FCDE2CAD8", "WA8F0C6B36A57", "W89FE0F549DAD", "WCDA05AB49BA4", "W8FAB133CBD86", "W875E2C530534", "W36604B187F4C", "WDEC6083D5EBC", "W2F07FD35EBB0", "W640C939CC3F4", "WD32DCB51317C", "WF81940C3990B", "W85BC819387A2", "W0697EA903345", "W2C29096317B5", "W5FA1B390E667", "WD877CC5EAE34", "W71ABDB326EDB", "WCDFD641C943B", "W08B962F44620", "W587EC2135C76", "WED345281ACCF", "WD6BBDFAB35D7", "W4D20E27319EA", "W70C09AD60B46", "W6D29A7713D34", "W2A95ADAA7AD8", "W304920CB5278", "W95A4CD80EC9F", "WB73EAB65ECD9", "WC3F677D7A422", "W84E8A9F1B213", "WBEDFDA13D99F", "W8FDA14F61921", "W608452291B26", "W40B6B102CB40", "W428C1162CFFA", "W078B4CE5D892", "W3C4577AE9097", "W0F4503BE803B", "W016237D1D73F", "W788BE9113087", "W97C7871D81C1", "WF084A940A37D", "W16A38A2F3BB9", "W8ADF94227E5B", "W94A09C7EAFF3", "WE42B3337CE5C", "W8A441C2D9A9B", "W8178308C2F4B", "W8A27651F5AC5", "WA1807D71CAD9", "W427123D2685F", "W062DC0E1B131", "WA0A22996E48A", "W2D7F07750C4A", "W14B8221FDC08", "WE11857C0A677", "W913DA3025595", "WA801F671F49D", "WF6AE83A8BB09", "WB25DFA813B5A", "W4FEDCEABC7DB", "W678C74DE1E16", "WEB35F18CA005", "W26C95E80C3FE", "W55683F4A26D8", "W746F6C69C820", "W5FDDDFB1534C", "WF4C44F5E1190", "WD3E25B7D5F5E", "W0F4D452E883C", "W63B7FE77CC62", "W4BB75C22C576", "W33ADE2D12663", "W25CCFE37FB80", "W6D88189DD16F", "W6C1E83D43452", "W2C4285B0D31A", "W047147FAFEF9", "WC62382CBB9E1", "WC8B92ACCB583", "W3DB343A81A7E", "WE322D946F8B8", "W20D939881A28", "W05A583DF2D42", "WF04BE1879638", "WE2E0ACE786D4", "WCA3D2BCD34A8", "W1A24DDAA7B83", "W419AC4C6359F", "W96B0EE3234A5", "W341F83CB628F", "WE9C13C9C7C4B", "W607FEAC5323B", "W87D9BB2CA853", "W750BF58337AE", "W3A1824516081", "WBDB1881F336B", "W7C3C07D63D87", "W4D191C54E880", "W8D364867CE1D", "W7D87F2BF2710", "W4271C9D69B9C", "W5418B51A9269", "W01EE69EF9229", "W8D30A772E32C", "WC93084D2B0E6", "W7FBD1AA74CA4", "W798CF732E041", "W3D82D8EDB70C", "WC57DAA0FB1F7", "WC5D1B4BA91E2", "W65E441A2447C", "WC73F0116830C", "W130BA0852050", "W225F2EC788D8", "WC2D466A51864", "WBCDC5FF86CCC", "W9FDE3DCD3FD4", "WEC998678890C", "WD1FECCC0F6B8", "W63635A1B311C", "WB1CC01F426AF", "W3484A6EA7653", "W930E2CFF61BF", "W1FD878861B6B", "W03576B8C6263", "W0A625653FCE5", "W4408AB484C49", "W5253C78F7D51", "WA12910846118", "W581EADF7EF3B", "WAD5261A8C380", "WA534C6881111", "W060342628198", "W30CF9A68529B", "W60BDD297B14B", "WE9E9AAC3F750", "WAE05BE143EB3", "W4D6815ADA32B", "WFE0CC8611122", "W094DA0F770E0", "W6EB110C9B083", "WEF1C504C492F", "W066F13920879", "W422873ED6DCE", "W4BAA30B19152", "W5431A0EBDF55", "W5F795E0A24DF", "W9885FF97EBE2", "WABFAB0D0226E", "WA1FB2BECA79F", "W01139D53BB26", "W796EC35A2D53", "W22406669DEEC", "W1605F3DE27D2", "W731882089CC9", "W567A875466BB", "WF5B9ACE2D765"]}}</script>
+<script>
+'use strict';
+const element = id => document.getElementById(id);
+const {role, headers, batches} = JSON.parse(element('data').textContent);
+const states = {};
+const missing = [];
+const rows = [['数据集', ...headers]];
+let complete = 0;
+let found = 0;
+let failed = false;
+for (const [name, ids] of Object.entries(batches)) {
+  const prefix = name === 'WHU-CD' ? 'whu40-20261226-' : 'dual250-review-';
+  const key = prefix + role + '-' + ids[0];
+  let status = '未找到存档';
+  let answers = {};
+  let count = 0;
+  let done = 0;
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw !== null) {
+      const saved = JSON.parse(raw);
+      if (!saved?.answers || typeof saved.answers !== 'object' || Array.isArray(saved.answers)) {
+        throw new Error('格式异常');
+      }
+      answers = saved.answers;
+      states[name] = {...saved, key};
+      status = '已读取';
+    }
+  } catch {
+    status = '读取失败或格式异常';
+    failed = true;
+  }
+  for (const [index, id] of ids.entries()) {
+    const item = answers[id] || {};
+    if (Object.prototype.hasOwnProperty.call(answers, id)) count++;
+    if (['T','N','U'].includes(item.vote) && typeof item.reason === 'string' &&
+        item.reason.trim() && (item.vote !== 'T' || item.kind)) done++;
+    else missing.push(name + ' 第' + (index + 1) + '张 ' + id);
+    rows.push([name,id,role,item.vote,item.vote === 'T' ? item.kind : '',item.reason]);
+  }
+  found += count;
+  complete += done;
+  const line = document.createElement('p');
+  line.textContent = name + ' · ' + status + '，有记录 ' + count + '，完整 ' + done + '/250';
+  element('counts').append(line);
+}
+element('total').textContent = '按原页规则完整 ' + complete + ' / 500';
+element('notice').textContent = !found
+  ? '未读到匹配记录，不代表原页没有答案。不要重新填写或清理缓存，请截图联系管理员。'
+  : failed || complete < 500
+    ? '请先备份已读到的内容。若少于原页进度，请保留原页并告知管理员。'
+    : '请立即备份，并请接收人核对内容。';
+element('details').hidden = !found || !missing.length;
+element('missing').textContent = missing.join('；');
+if (found) {
+  const json = JSON.stringify({role,batches,headers,states});
+  const chunks = json.match(/[\s\S]{1,1200}/gu);
+  const parts = chunks.map((chunk,index) => JSON.stringify({
+    role, part:index + 1, total:chunks.length, data:chunk
+  }));
+  const csv = rows.map(row => row.map(value =>
+    '"' + String(value ?? '').replace(/"/g,'""') + '"').join(',')).join('\r\n') + '\r\n';
+  const formats = {json:[json],parts,csv:[csv]};
+  const output = element('output');
+  const message = element('message');
+  let current = 0;
+  function show() {
+    const format = element('format').value;
+    const list = formats[format];
+    output.value = list[current];
+    output.scrollTop = 0;
+    element('nav').hidden = format !== 'parts';
+    element('page').textContent = (current + 1) + ' / ' + list.length;
+    element('prev').disabled = current === 0;
+    element('next').disabled = current === list.length - 1;
+    element('copy').textContent = format === 'parts' ? '复制第 ' + (current + 1) + ' 段' : '复制全部文本';
+    message.textContent = '';
+  }
+  element('format').onchange = () => { current = 0; show(); };
+  element('prev').onclick = () => { current--; show(); };
+  element('next').onclick = () => { current++; show(); };
+  element('copy').onclick = async () => {
+    const value = output.value;
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(value);
+      copied = true;
+    } catch {
+      if (output.value !== value) return;
+      output.focus();
+      output.select();
+      try { copied = document.execCommand('copy'); } catch {}
+    }
+    if (output.value === value) message.textContent = copied
+      ? '已复制，请粘贴并核对。' : '请长按下方文本框，全选后复制。';
+  };
+  show();
+  element('export').hidden = false;
+}
+</script>
+</html>
